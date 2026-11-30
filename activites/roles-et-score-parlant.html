@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+html{color-scheme:light}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px system-ui,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Rôles et score parlant</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout : colonne unique ; étiquettes au-dessus, colonnes de dépôt en dessous, empilées sous 560px. */
+:root{
+  --bg:#FBFAF7; --fg:#1C1B19; --muted:#6B6A66; --line:#E2DED5; --card:#FFFFFF; --slot:#F3F0E9;
+  --navy:#1A1A6E; --accent:#A8432A; --ok:#1C6244; --ok-bg:#E8F2EC; --ko:#9B2B22; --ko-bg:#FAEBE8;
+  --on-navy:#FFFFFF;
+  --display:'Bitter',Georgia,'Times New Roman',serif;
+  --body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17171B; --fg:#ECEAE4; --muted:#9D9B95; --line:#33333B; --card:#202026; --slot:#1C1C21;
+  --navy:#A6A7EE; --accent:#E08C6E; --ok:#7FC9A4; --ok-bg:#1B2E26; --ko:#E58B81; --ko-bg:#33201E;
+  --on-navy:#15151A; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#17171B; --fg:#ECEAE4; --muted:#9D9B95; --line:#33333B; --card:#202026; --slot:#1C1C21;
+  --navy:#A6A7EE; --accent:#E08C6E; --ok:#7FC9A4; --ok-bg:#1B2E26; --ko:#E58B81; --ko-bg:#33201E;
+  --on-navy:#15151A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px 56px;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 6px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,5vw,34px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
+.chapo{color:var(--muted);margin:0 0 6px;max-width:62ch}
+.rule{height:2px;background:var(--navy);margin:20px 0 28px;opacity:.9}
+section{margin-bottom:40px}
+h2{font-family:var(--display);font-size:20px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+h2 .idx{color:var(--accent);font-size:13px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px;font-weight:600}
+.consigne{color:var(--muted);font-size:14.5px;margin:0 0 16px;max-width:66ch}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:46px;padding:10px;border:1.5px dashed var(--line);border-radius:4px;background:var(--slot);margin-bottom:18px}
+.pool.vide::after{content:"Toutes les étiquettes sont placées.";color:var(--muted);font-size:14px;font-style:italic;padding:2px 4px}
+.tag{font:inherit;font-size:14.5px;background:var(--card);color:var(--fg);border:1.5px solid var(--line);border-radius:3px;
+  padding:7px 11px;cursor:pointer;text-align:left;max-width:100%;transition:border-color .12s,transform .12s}
+.tag:hover:not(:disabled){border-color:var(--navy)}
+.tag:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.tag.sel{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 11%,transparent);font-weight:600}
+.tag:disabled{cursor:default}
+.tag.bon{border-color:var(--ok);background:var(--ok-bg)}
+.tag.mauvais{border-color:var(--ko);background:var(--ko-bg)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.col{border:1.5px solid var(--line);border-radius:4px;background:var(--card);padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.col.cible{border-color:var(--navy);box-shadow:0 0 0 3px color-mix(in srgb,var(--navy) 14%,transparent)}
+.col h3{font-family:var(--display);font-size:15.5px;margin:0;line-height:1.3}
+.col .sous{color:var(--muted);font-size:13px;margin:-4px 0 2px}
+.drop{min-height:54px;display:flex;flex-direction:column;gap:7px}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+  padding-block:12px;margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+button.go{font:inherit;font-size:15px;font-weight:600;background:var(--navy);color:var(--on-navy);border:0;border-radius:3px;padding:10px 20px;cursor:pointer}
+button.go:disabled{opacity:.45;cursor:default}
+button.ghost{font:inherit;font-size:14.5px;background:transparent;color:var(--navy);border:1.5px solid var(--navy);border-radius:3px;padding:9px 16px;cursor:pointer}
+.score{font-family:var(--display);font-size:16px;font-weight:600}
+.score small{display:block;font-family:var(--body);font-size:13.5px;font-weight:400;color:var(--muted)}
+.bilan{margin-top:14px;border-left:3px solid var(--navy);padding:10px 14px;background:var(--slot);border-radius:3px;font-size:14.5px}
+.bilan p{margin:0 0 7px}.bilan p:last-child{margin:0}
+.note{color:var(--muted);font-size:13.5px;margin-top:8px;border-top:1px solid var(--line);padding-top:14px}
+.note b{color:var(--fg);font-weight:600}
+@media (max-width:620px){.cols{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Fin du jour 1 — contrôle de connaissances</p>
+  <h1>Les rôles et le score parlant</h1>
+  <p class="chapo">Deux exercices de classement. Cliquez une étiquette pour la sélectionner, puis cliquez la colonne où elle doit aller. Sur ordinateur, le glisser-déposer fonctionne aussi. Vous pouvez ressortir une étiquette en la cliquant une fois posée.</p>
+  <p class="chapo">Comptez dix minutes pour les deux. La correction est immédiate et commentée.</p>
+  <div class="rule"></div>
+
+  <section id="s1">
+    <h2><span class="idx">Exercice 1</span>Qui fait quoi pendant un tournoi de lutte ?</h2>
+    <p class="consigne">Neuf tâches, trois rôles sociaux. Un même tournoi de lutte à quatre : qui s'en charge ? Ces trois rôles sont des attendus du programme au cycle 3, pas un supplément d'âme.</p>
+    <div class="pool" id="pool1"></div>
+    <div class="cols" id="cols1"></div>
+  </section>
+
+  <section id="s2">
+    <h2><span class="idx">Exercice 2</span>Combien vaut cette action ?</h2>
+    <p class="consigne">Le score parlant en lutte, d'après Vincent Rusquet : trois niveaux d'action, trois valeurs très écartées. L'écart entre les valeurs n'est pas arbitraire — il dit à l'élève ce qu'il faut chercher à faire. Placez chaque action sous sa valeur.</p>
+    <div class="pool" id="pool2"></div>
+    <div class="cols" id="cols2"></div>
+  </section>
+
+  <div class="bar">
+    <button class="go" id="valider" disabled>Vérifier mes réponses</button>
+    <button class="ghost" id="reset" hidden>Recommencer</button>
+    <span class="score" id="score"></span>
+  </div>
+
+  <div class="bilan" id="bilan" hidden></div>
+
+  <p class="note"><b>Ce que ce test vérifie.</b> Qu'un tournoi tient debout sans l'enseignant au centre : trois rôles tenus par les élèves, un barème qui se compte sans arbitrage de l'adulte, une feuille de marque lisible. C'est la condition pour que l'évaluation soit décomposable — et donc que l'élève constate lui-même son progrès.</p>
+</div>
+
+<script>
+const EX = [
+  {
+    pool: 'pool1', cols: 'cols1',
+    cats: [
+      { id:'arb', nom:"L'arbitre", sous:'Il décide pendant le combat.' },
+      { id:'jug', nom:'Le juge-secrétaire', sous:'Il inscrit et il calcule.' },
+      { id:'org', nom:"L'organisateur", sous:'Il gère la rotation.' }
+    ],
+    tags: [
+      { t:"Donner le signal de début et de fin du combat", c:'arb' },
+      { t:"Arrêter le combat si une action devient dangereuse", c:'arb' },
+      { t:"Annoncer à voix haute la valeur de chaque action", c:'arb' },
+      { t:"Inscrire les actions annoncées sur la feuille de marque", c:'jug' },
+      { t:"Calculer le total de chaque lutteur à la fin du combat", c:'jug' },
+      { t:"Vérifier que le vainqueur annoncé correspond bien au total", c:'jug' },
+      { t:"Appeler le couple suivant et vérifier qu'il est prêt", c:'org' },
+      { t:"Veiller à ce que personne ne reste sans rôle", c:'org' },
+      { t:"Vérifier que chacun a bien rencontré les trois autres", c:'org' }
+    ]
+  },
+  {
+    pool: 'pool2', cols: 'cols2',
+    cats: [
+      { id:'p1', nom:'1 point', sous:'Je prends l’avantage.' },
+      { id:'p10', nom:'10 points', sous:'Je mets en danger.' },
+      { id:'p100', nom:'100 points', sous:'Je conclus.' }
+    ],
+    tags: [
+      { t:"Faire reculer l'adversaire de façon contrôlée", c:'p1' },
+      { t:"Sortir l'adversaire de la surface de combat", c:'p1' },
+      { t:"Amener les deux épaules de l'adversaire vers le tapis sans le retourner", c:'p10' },
+      { t:"Déséquilibrer l'adversaire et le mettre en position de chute contrôlée", c:'p10' },
+      { t:"Retourner l'adversaire sur le dos", c:'p100' },
+      { t:"Immobiliser l'adversaire cinq secondes au cycle 2", c:'p100' }
+    ]
+  }
+];
+
+const BILAN = {
+  arb:"L'arbitre est le seul à décider pendant le combat : signal, arrêt, valeur de l'action. C'est le rôle le plus exposé, donc celui qu'on confie en premier à un élève qui n'a jamais arbitré — une seule décision à prendre au début.",
+  jug:"Le juge-secrétaire inscrit et calcule. C'est le rôle qui fait entrer les mathématiques dans la séance d'EPS, et celui qui rend le résultat incontestable.",
+  org:"L'organisateur gère la rotation et vérifie que personne n'attend. C'est le rôle le plus formateur pour un élève en difficulté motrice : il devient indispensable au groupe.",
+  p1:"1 point récompense un avantage pris : un passage arrière contrôlé, une sortie de surface.",
+  p10:"10 points récompensent une mise en danger contrôlée : les épaules sont orientées vers le tapis.",
+  p100:"100 points concluent : tombé ou immobilisation contrôlée, cinq secondes au cycle 2 et dix au cycle 3. Le combat s'arrête."
+};
+
+let corrige = false;
+const etat = EX.map(ex => ex.tags.map(() => null)); // index catégorie ou null
+let sel = null; // {ex, i}
+
+function build(){
+  EX.forEach((ex, xi) => {
+    const pool = document.getElementById(ex.pool);
+    const cols = document.getElementById(ex.cols);
+    pool.innerHTML = ''; cols.innerHTML = '';
+    ex.cats.forEach((c, ci) => {
+      const col = document.createElement('div');
+      col.className = 'col'; col.id = 'col-' + xi + '-' + ci;
+      const h = document.createElement('h3'); h.textContent = c.nom;
+      const s = document.createElement('p'); s.className = 'sous'; s.textContent = c.sous;
+      const drop = document.createElement('div'); drop.className = 'drop'; drop.id = 'drop-' + xi + '-' + ci;
+      col.append(h, s, drop);
+      col.addEventListener('click', (e) => {
+        if (corrige) return;
+        if (e.target.closest('.tag')) return;
+        if (sel && sel.ex === xi) { etat[xi][sel.i] = ci; sel = null; build(); maj(); }
+      });
+      col.addEventListener('dragover', (e) => { if (!corrige) { e.preventDefault(); col.classList.add('cible'); } });
+      col.addEventListener('dragleave', () => col.classList.remove('cible'));
+      col.addEventListener('drop', (e) => {
+        e.preventDefault(); col.classList.remove('cible');
+        if (corrige) return;
+        const d = e.dataTransfer.getData('text/plain').split(':');
+        if (+d[0] !== xi) return;
+        etat[xi][+d[1]] = ci; sel = null; build(); maj();
+      });
+      cols.appendChild(col);
+    });
+
+    ex.tags.forEach((tg, i) => {
+      const b = document.createElement('button');
+      b.className = 'tag'; b.type = 'button'; b.textContent = tg.t;
+      b.id = 'tag-' + xi + '-' + i;
+      b.draggable = !corrige;
+      if (sel && sel.ex === xi && sel.i === i) b.classList.add('sel');
+      if (corrige) {
+        b.disabled = true;
+        if (etat[xi][i] !== null) b.classList.add(ex.cats[etat[xi][i]].id === tg.c ? 'bon' : 'mauvais');
+      }
+      b.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', xi + ':' + i));
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (corrige) return;
+        if (etat[xi][i] !== null) { etat[xi][i] = null; sel = { ex: xi, i }; }
+        else if (sel && sel.ex === xi && sel.i === i) sel = null;
+        else sel = { ex: xi, i };
+        build(); maj();
+        const el = document.getElementById('tag-' + xi + '-' + i);
+        if (el) el.focus();
+      });
+      const cible = etat[xi][i] === null ? pool : document.getElementById('drop-' + xi + '-' + etat[xi][i]);
+      cible.appendChild(b);
+    });
+    pool.classList.toggle('vide', etat[xi].every(v => v !== null));
+  });
+}
+
+function maj(){
+  const total = etat.flat().length;
+  const places = etat.flat().filter(v => v !== null).length;
+  document.getElementById('valider').disabled = places < total;
+  if (!corrige) document.getElementById('score').innerHTML = places + ' / ' + total + ' <small>étiquettes placées</small>';
+}
+
+function corriger(){
+  corrige = true;
+  let bons = 0, total = 0;
+  EX.forEach((ex, xi) => ex.tags.forEach((tg, i) => {
+    total++;
+    if (etat[xi][i] !== null && ex.cats[etat[xi][i]].id === tg.c) bons++;
+  }));
+  build();
+  document.getElementById('valider').disabled = true;
+  document.getElementById('reset').hidden = false;
+  const msg = bons === total ? 'Tout est juste.' : bons >= total - 2 ? 'Deux repères à revoir, pas plus.' : 'Reprenez le bilan ci-dessous, puis recommencez.';
+  document.getElementById('score').innerHTML = bons + ' / ' + total + ' <small>' + msg + '</small>';
+  const bil = document.getElementById('bilan');
+  bil.innerHTML = '';
+  ['arb','jug','org','p1','p10','p100'].forEach(k => {
+    const p = document.createElement('p'); p.textContent = BILAN[k]; bil.appendChild(p);
+  });
+  bil.hidden = false;
+  document.getElementById('reset').focus();
+}
+
+document.getElementById('valider').addEventListener('click', corriger);
+document.getElementById('reset').addEventListener('click', () => {
+  corrige = false; sel = null;
+  etat.forEach(a => a.fill(null));
+  document.getElementById('reset').hidden = true;
+  document.getElementById('bilan').hidden = true;
+  build(); maj(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+build(); maj();
+</script>
+</body>
+</html>

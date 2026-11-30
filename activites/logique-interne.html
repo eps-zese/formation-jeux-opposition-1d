@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+html{color-scheme:light}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px system-ui,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Lire un jeu par sa logique interne</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout : une carte par situation ; quatre questions en lignes, choix en boutons qui passent en colonne sous 560px. */
+:root{
+  --bg:#FBFAF7; --fg:#1C1B19; --muted:#6B6A66; --line:#E2DED5; --card:#FFFFFF; --slot:#F3F0E9;
+  --navy:#1A1A6E; --accent:#A8432A; --ok:#1C6244; --ok-bg:#E8F2EC; --ko:#9B2B22; --ko-bg:#FAEBE8;
+  --on-navy:#FFFFFF;
+  --display:'Bitter',Georgia,'Times New Roman',serif;
+  --body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17171B; --fg:#ECEAE4; --muted:#9D9B95; --line:#33333B; --card:#202026; --slot:#1C1C21;
+  --navy:#A6A7EE; --accent:#E08C6E; --ok:#7FC9A4; --ok-bg:#1B2E26; --ko:#E58B81; --ko-bg:#33201E;
+  --on-navy:#15151A; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#17171B; --fg:#ECEAE4; --muted:#9D9B95; --line:#33333B; --card:#202026; --slot:#1C1C21;
+  --navy:#A6A7EE; --accent:#E08C6E; --ok:#7FC9A4; --ok-bg:#1B2E26; --ko:#E58B81; --ko-bg:#33201E;
+  --on-navy:#15151A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px 56px;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 6px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,5vw,34px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
+.chapo{color:var(--muted);margin:0 0 6px;max-width:64ch}
+.rule{height:2px;background:var(--navy);margin:20px 0 24px;opacity:.9}
+.quatre{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
+.q{border-top:2px solid var(--navy);padding-top:8px;min-width:0}
+.q b{font-family:var(--display);font-size:14.5px;display:block;margin-bottom:2px}
+.q span{color:var(--muted);font-size:13px}
+.situ{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:16px}
+.situ.juste{border-color:var(--ok)} .situ.partiel{border-color:var(--accent)} .situ.faux{border-color:var(--ko)}
+.situ > header{margin-bottom:12px}
+.situ .fam{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.situ h2{font-family:var(--display);font-size:18.5px;margin:2px 0 4px;text-wrap:balance}
+.situ .desc{color:var(--muted);font-size:14.5px;margin:0}
+.ligne{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
+.ligne > .lab{font-size:14px;color:var(--muted);padding-top:7px}
+.opts{display:flex;gap:7px;flex-wrap:wrap;min-width:0}
+button.opt{font:inherit;font-size:14px;background:transparent;color:var(--fg);border:1.5px solid var(--line);
+  border-radius:3px;padding:6px 10px;cursor:pointer;text-align:left;transition:border-color .12s,background .12s}
+button.opt:hover:not(:disabled){border-color:var(--navy)}
+button.opt:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+button.opt[aria-pressed="true"]{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 11%,transparent);font-weight:600}
+button.opt:disabled{cursor:default}
+button.opt.bon{border-color:var(--ok);background:var(--ok-bg);font-weight:600}
+button.opt.mauvais{border-color:var(--ko);background:var(--ko-bg);font-weight:600}
+button.opt.attendu{border-color:var(--ok);border-style:dashed}
+.fb{margin:12px 0 0;padding:10px 12px;border-radius:3px;font-size:14.5px;border-left:3px solid var(--navy);background:var(--slot)}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+  padding-block:12px;margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+button.go{font:inherit;font-size:15px;font-weight:600;background:var(--navy);color:var(--on-navy);border:0;border-radius:3px;padding:10px 20px;cursor:pointer}
+button.go:disabled{opacity:.45;cursor:default}
+button.ghost{font:inherit;font-size:14.5px;background:transparent;color:var(--navy);border:1.5px solid var(--navy);border-radius:3px;padding:9px 16px;cursor:pointer}
+.score{font-family:var(--display);font-size:16px;font-weight:600}
+.score small{display:block;font-family:var(--body);font-size:13.5px;font-weight:400;color:var(--muted)}
+.note{color:var(--muted);font-size:13.5px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.note b{color:var(--fg);font-weight:600}
+@media (max-width:720px){.quatre{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.ligne{grid-template-columns:1fr;gap:4px}.ligne > .lab{padding-top:0;font-weight:600;color:var(--fg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Jour 2 — activité interactive, vingt minutes, en binôme</p>
+  <h1>Lire un jeu par sa logique interne</h1>
+  <p class="chapo">Quatre questions suffisent à comprendre ce qu'un jeu fait apprendre — et donc à le transformer. Posez-les sur six situations vécues depuis hier, puis comparez vos réponses à celles du groupe.</p>
+  <p class="chapo">Répondez en binôme, à voix haute, avant de cliquer. C'est la discussion qui compte, pas le score.</p>
+  <div class="rule"></div>
+
+  <div class="quatre">
+    <div class="q"><b>Avec qui, contre qui ?</b><span>Seul contre tous, duel, équipe contre équipe. Les statuts sont-ils fixes ?</span></div>
+    <div class="q"><b>Dans quel espace ?</b><span>Commun ou séparé, limites strictes ou floues, refuges.</span></div>
+    <div class="q"><b>D'où vient l'incertitude ?</b><span>De l'adversaire, du partenaire, du mobile, du milieu.</span></div>
+    <div class="q"><b>Comment gagne-t-on ?</b><span>Score, durée, élimination, conquête. Le critère de gain oriente tout.</span></div>
+  </div>
+
+  <div id="liste"></div>
+
+  <div class="bar">
+    <button class="go" id="valider" disabled>Comparer avec le groupe</button>
+    <button class="ghost" id="reset" hidden>Recommencer</button>
+    <span class="score" id="score"></span>
+  </div>
+
+  <p class="note"><b>Ce que l'activité prépare.</b> Changer une seule réponse change le jeu. Rendre les statuts réversibles, séparer l'espace, déplacer l'incertitude de l'adversaire vers le mobile, remplacer l'élimination par une conquête : ce sont les quatre leviers de transformation dont vous vous servirez cet après-midi pour construire vos outils d'évaluation.</p>
+</div>
+
+<script>
+const QUESTIONS = [
+  { lab:'Avec qui, contre qui ?', opts:['Seul contre tous','Duel, un contre un','Équipe contre équipe'] },
+  { lab:'Dans quel espace ?', opts:['Espace commun','Espaces séparés','Espace commun avec refuges'] },
+  { lab:"D'où vient l'incertitude ?", opts:["De l'adversaire","Du mobile","Du partenaire"] },
+  { lab:'Comment gagne-t-on ?', opts:['Par un score','Par conquête','Par élimination'] }
+];
+
+const SITUS = [
+  { fam:'Fiche 2 — jeux de combat', nom:'La queue du diable',
+    desc:"Chacun porte un foulard à la ceinture, dans une zone commune. On prend le foulard des autres sans perdre le sien.",
+    rep:[0,0,0,2],
+    e:"Seul contre tous dans un espace commun : c'est la forme la plus simple de l'opposition, et la plus dense. L'élimination y est acceptable parce que l'éliminé prend aussitôt un rôle d'arbitre — sans cette règle, le jeu perdrait la moitié de sa classe en trois minutes." },
+  { fam:'Fiche 9 — jeux de combat', nom:"L'immobilisation",
+    desc:"Deux lutteurs apparies, l'un au sol sur le dos, l'autre à genoux à côté. Tenir cinq secondes.",
+    rep:[1,0,0,1],
+    e:"Duel pur, statuts fixes au départ puis inversés à la manche suivante. On gagne par conquête d'un état — le dos au tapis — et non par un score cumulé : c'est ce qui rend le critère mesurable au chronomètre." },
+  { fam:'Fiche 13 — jeux de renvoi', nom:"Le compteur d'échanges",
+    desc:"Deux joueurs de part et d'autre d'une ligne cherchent le plus grand nombre d'échanges consécutifs.",
+    rep:[1,1,1,0],
+    e:"Le seul jeu du lot où l'autre est un partenaire bien qu'on soit en duel : l'espace est séparé, l'incertitude vient du mobile, et le score est commun. C'est l'invariant fort de la famille — coopérer d'abord, s'opposer ensuite." },
+  { fam:'Fiche 16 — jeux traditionnels', nom:'Le béret',
+    desc:"Deux équipes numérotées de part et d'autre, un objet au centre. Deux numéros appelés s'élancent.",
+    rep:[1,1,0,0],
+    e:"Derrière une organisation collective, c'est un duel isolé : deux élèves jouent, les autres regardent. Les statuts sont fixes et la décision se prend sous pression. D'où la variable la plus efficace sur ce jeu : appeler deux numéros par équipe, ou trois." },
+  { fam:'Fiche 23 — jeux collectifs', nom:'La conquête de foulards',
+    desc:"Deux équipes, chacune garde ses foulards dans son camp et va chercher ceux de l'autre.",
+    rep:[2,2,0,1],
+    e:"Statuts simultanés : chacun attaque et défend en même temps, et c'est exactement ce qui fait la difficulté. L'espace commun comporte des refuges — les camps — ce qui donne au jeu sa respiration et permet aux plus faibles de rester dans l'action." },
+  { fam:'Fiche 27 — jeux pré-sportifs', nom:'Vers le mini-handball',
+    desc:"Trois contre trois sur un terrain réduit, deux cibles, interdiction de courir avec le ballon.",
+    rep:[2,0,1,0],
+    e:"Équipe contre équipe, espace commun, incertitude portée par le mobile : c'est la logique du sport collectif. On gagne par un score, donc par accumulation — et c'est ce qui autorise enfin un projet de jeu, impossible quand on gagne par élimination." }
+];
+
+const rep = SITUS.map(() => QUESTIONS.map(() => null));
+let corrige = false;
+const liste = document.getElementById('liste');
+
+function render(){
+  liste.innerHTML = '';
+  SITUS.forEach((s, si) => {
+    const art = document.createElement('article');
+    art.className = 'situ'; art.id = 's' + si;
+    const head = document.createElement('header');
+    const fam = document.createElement('div'); fam.className = 'fam'; fam.textContent = s.fam;
+    const h = document.createElement('h2'); h.textContent = s.nom;
+    const d = document.createElement('p'); d.className = 'desc'; d.textContent = s.desc;
+    head.append(fam, h, d);
+    art.appendChild(head);
+
+    QUESTIONS.forEach((q, qi) => {
+      const l = document.createElement('div'); l.className = 'ligne';
+      const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = q.lab;
+      const box = document.createElement('div'); box.className = 'opts';
+      q.opts.forEach((o, oi) => {
+        const b = document.createElement('button');
+        b.className = 'opt'; b.type = 'button'; b.textContent = o;
+        b.id = 'o-' + si + '-' + qi + '-' + oi;
+        b.setAttribute('aria-pressed', rep[si][qi] === oi ? 'true' : 'false');
+        if (corrige) {
+          b.disabled = true;
+          if (rep[si][qi] === oi) b.classList.add(oi === s.rep[qi] ? 'bon' : 'mauvais');
+          else if (oi === s.rep[qi]) b.classList.add('attendu');
+        } else {
+          b.addEventListener('click', () => {
+            rep[si][qi] = oi; render(); maj();
+            const el = document.getElementById('o-' + si + '-' + qi + '-' + oi);
+            if (el) el.focus();
+          });
+        }
+        box.appendChild(b);
+      });
+      l.append(lab, box);
+      art.appendChild(l);
+    });
+
+    if (corrige) {
+      const n = s.rep.filter((v, i) => rep[si][i] === v).length;
+      art.classList.add(n === 4 ? 'juste' : n >= 2 ? 'partiel' : 'faux');
+      const fb = document.createElement('p');
+      fb.className = 'fb';
+      fb.innerHTML = '<b>' + n + ' réponse' + (n > 1 ? 's' : '') + ' sur 4.</b> ' + s.e;
+      art.appendChild(fb);
+    }
+    liste.appendChild(art);
+  });
+}
+
+function maj(){
+  const total = SITUS.length * QUESTIONS.length;
+  const faits = rep.flat().filter(v => v !== null).length;
+  document.getElementById('valider').disabled = faits < total;
+  if (!corrige) document.getElementById('score').innerHTML = faits + ' / ' + total + ' <small>réponses données</small>';
+}
+
+document.getElementById('valider').addEventListener('click', () => {
+  corrige = true;
+  let bons = 0;
+  SITUS.forEach((s, si) => s.rep.forEach((v, qi) => { if (rep[si][qi] === v) bons++; }));
+  render();
+  document.getElementById('valider').disabled = true;
+  document.getElementById('reset').hidden = false;
+  const total = SITUS.length * QUESTIONS.length;
+  const msg = bons >= total - 2 ? 'Les quatre questions sont en main.'
+    : bons >= total * 0.6 ? "Les désaccords sont la matière de la mise en commun : gardez-les."
+    : "Reprenez les situations où vous étiez en désaccord dans le binôme.";
+  document.getElementById('score').innerHTML = bons + ' / ' + total + ' <small>' + msg + '</small>';
+  document.getElementById('reset').focus();
+});
+
+document.getElementById('reset').addEventListener('click', () => {
+  corrige = false;
+  rep.forEach(a => a.fill(null));
+  document.getElementById('reset').hidden = true;
+  render(); maj(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+render(); maj();
+</script>
+</body>
+</html>

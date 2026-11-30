@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+html{color-scheme:light}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px system-ui,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Avant / depuis 2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout : colonne unique, blocs numérotés, 760px de large au maximum. */
+:root{
+  --bg:#FBFAF7; --fg:#1C1B19; --muted:#6B6A66; --line:#E2DED5; --card:#FFFFFF;
+  --navy:#1A1A6E; --accent:#A8432A; --ok:#1C6244; --ok-bg:#E8F2EC; --ko:#9B2B22; --ko-bg:#FAEBE8; --on-navy:#FFFFFF;
+  --display:'Bitter',Georgia,'Times New Roman',serif;
+  --body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17171B; --fg:#ECEAE4; --muted:#9D9B95; --line:#33333B; --card:#202026;
+  --navy:#A6A7EE; --accent:#E08C6E; --ok:#7FC9A4; --ok-bg:#1B2E26; --ko:#E58B81; --ko-bg:#33201E; --on-navy:#15151A;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#17171B; --fg:#ECEAE4; --muted:#9D9B95; --line:#33333B; --card:#202026;
+  --navy:#A6A7EE; --accent:#E08C6E; --ok:#7FC9A4; --ok-bg:#1B2E26; --ko:#E58B81; --ko-bg:#33201E; --on-navy:#15151A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px 56px;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 6px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,5vw,34px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
+.chapo{color:var(--muted);margin:0 0 6px;max-width:62ch}
+.rule{height:2px;background:var(--navy);margin:20px 0 26px;opacity:.9}
+h2{font-family:var(--display);font-size:19px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.consigne{color:var(--muted);font-size:14.5px;margin:0 0 18px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 16px 14px;margin-bottom:14px}
+.num{font-family:var(--display);font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.08em;display:block;margin-bottom:5px}
+.enonce{margin:0 0 13px;font-size:16.5px}
+.choix{display:flex;gap:10px;flex-wrap:wrap}
+button.opt{flex:1 1 180px;min-width:0;font:inherit;font-size:15px;text-align:left;background:transparent;color:var(--fg);
+  border:1.5px solid var(--line);border-radius:3px;padding:9px 12px;cursor:pointer;transition:border-color .12s,background .12s}
+button.opt:hover:not(:disabled){border-color:var(--navy)}
+button.opt:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+button.opt[aria-pressed="true"]{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 9%,transparent);font-weight:600}
+button.opt:disabled{cursor:default;opacity:1}
+.item.juste{border-color:var(--ok)}
+.item.faux{border-color:var(--ko)}
+.fb{margin:12px 0 0;padding:10px 12px;border-radius:3px;font-size:14.5px;border-left:3px solid}
+.fb.ok{background:var(--ok-bg);border-color:var(--ok)}
+.fb.ko{background:var(--ko-bg);border-color:var(--ko)}
+.fb b{font-weight:600}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+  padding-block:12px;margin-top:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+button.go{font:inherit;font-size:15px;font-weight:600;background:var(--navy);color:var(--on-navy);border:0;border-radius:3px;
+  padding:10px 20px;cursor:pointer}
+button.go:disabled{opacity:.45;cursor:default}
+button.ghost{font:inherit;font-size:14.5px;background:transparent;color:var(--navy);border:1.5px solid var(--navy);
+  border-radius:3px;padding:9px 16px;cursor:pointer}
+.score{font-family:var(--display);font-size:16px;font-weight:600}
+.score small{display:block;font-family:var(--body);font-size:13.5px;font-weight:400;color:var(--muted)}
+.note{color:var(--muted);font-size:13.5px;margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+.note b{color:var(--fg);font-weight:600}
+@media (max-width:430px){button.opt{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Avant le stage — module de lecture</p>
+  <h1>Ce qui a changé à la rentrée 2026</h1>
+  <p class="chapo">Dix affirmations sur l'enseignement des jeux d'opposition à l'école primaire. Pour chacune, dites si elle décrit la situation <b>avant 2026</b> ou la situation <b>depuis la rentrée 2026</b>. La correction est immédiate et commentée.</p>
+  <p class="chapo">Comptez une dizaine de minutes. Vous pouvez recommencer autant de fois que vous le voulez.</p>
+  <div class="rule"></div>
+
+  <h2>Avant 2026, ou depuis 2026 ?</h2>
+  <p class="consigne">Programmes d'EPS des cycles 2 et 3 — arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026.</p>
+
+  <div id="liste"></div>
+
+  <div class="bar">
+    <button class="go" id="valider" disabled>Vérifier mes réponses</button>
+    <button class="ghost" id="reset" hidden>Recommencer</button>
+    <span class="score" id="score"></span>
+  </div>
+
+  <p class="note"><b>À retenir en une phrase.</b> Ce n'est pas le contenu des séances qui change, c'est la manière de le nommer et de le justifier : un domaine d'apprentissage commun de la maternelle au CM2, trois objectifs stables, et une finalité citoyenne qui passe devant la performance. Les ressources d'accompagnement de 2016 restent utilisables ; seuls les intitulés sont à actualiser.</p>
+</div>
+
+<script>
+const ITEMS = [
+  { t:"Le texte parle d'un « champ d'apprentissage 4 » intitulé « conduire et maitriser un affrontement collectif ou interindividuel ».",
+    r:'avant',
+    e:"C'est la formulation des programmes de 2015-2016. Depuis 2026, on parle d'un <b>domaine</b> : « Coopérer et s'opposer pour apprendre à jouer en respectant les règles et les autres »." },
+  { t:"Le domaine porte le même intitulé à l'école maternelle et à l'école élémentaire.",
+    r:'depuis',
+    e:"C'est l'un des apports les plus utiles de 2026 : le même domaine court du cycle 1 au cycle 3, ce qui rend la continuité lisible d'un niveau à l'autre." },
+  { t:"Le mot « affrontement » figure dans l'intitulé du domaine à l'école primaire.",
+    r:'avant',
+    e:"La notion d'affrontement laisse la place au couple <b>coopérer / s'opposer</b>. Le mot réapparaît en sixième, pas avant." },
+  { t:"Les objectifs d'apprentissage sont rigoureusement identiques du CP au CM2.",
+    r:'depuis',
+    e:"Trois objectifs, les mêmes pour les quatre niveaux : développer des habiletés motrices, faire des choix pour marquer, respecter les règles, les partenaires et les adversaires. Ce sont eux, et non les activités, qui organisent la progressivité." },
+  { t:"Le texte fixe cinq attendus de fin de cycle pour ce champ d'apprentissage.",
+    r:'avant',
+    e:"La logique des attendus de fin de cycle est celle de 2016. Depuis 2026, on raisonne en objectifs d'apprentissage assortis d'exemples de réussite, niveau par niveau." },
+  { t:"La finalité citoyenne est posée avant la performance : « une éducation en acte à la citoyenneté ».",
+    r:'depuis',
+    e:"Le programme l'écrit explicitement pour les jeux de coopération et d'opposition. C'est l'argument à opposer aux réticences : ces activités ne sont pas du défoulement." },
+  { t:"Cinq familles d'activités sont nommées : jeux traditionnels, jeux collectifs avec ou sans ballon, jeux pré-sportifs collectifs, jeux de combat, jeux de raquette.",
+    r:'depuis',
+    e:"Ces cinq familles sont exactement le périmètre d'une programmation d'école sur le domaine — et celui de ces trois jours de formation." },
+  { t:"Les APSA sont nommées à l'école primaire : badminton, handball, judo, lutte.",
+    r:'avant',
+    e:"Elles ne le sont qu'en sixième. À l'école primaire, on prépare cette entrée <b>par les jeux</b>, pas par une pratique sportive anticipée." },
+  { t:"Les ressources d'accompagnement publiées en 2016 sont devenues inutilisables.",
+    r:'avant',
+    e:"Ni avant ni depuis, en réalité : elles restent utiles pour la démarche et les situations. Seuls les intitulés sont à actualiser. C'est la seule affirmation du test qui soit fausse dans les deux cas — et la seule qu'on entend pourtant souvent." },
+  { t:"Les textes entrent en application de façon échelonnée : CP, CE1 et CE2 puis CM1, CM2 et sixième l'année suivante.",
+    r:'depuis',
+    e:"Programme de l'école maternelle à la rentrée 2026, CP-CE1-CE2 en 2027, CM1-CM2 et sixième en 2027 également. L'échelonnement est une donnée de la mise en œuvre." }
+];
+
+const liste = document.getElementById('liste');
+const btn = document.getElementById('valider');
+const btnReset = document.getElementById('reset');
+const score = document.getElementById('score');
+const rep = new Array(ITEMS.length).fill(null);
+let corrige = false;
+
+function render(){
+  liste.innerHTML = '';
+  ITEMS.forEach((it, i) => {
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.id = 'it' + i;
+    const num = document.createElement('span');
+    num.className = 'num'; num.textContent = 'Affirmation ' + (i+1);
+    const p = document.createElement('p');
+    p.className = 'enonce'; p.textContent = it.t;
+    const box = document.createElement('div');
+    box.className = 'choix';
+    [['avant','Avant 2026'],['depuis','Depuis la rentrée 2026']].forEach(([val,lab]) => {
+      const b = document.createElement('button');
+      b.className = 'opt'; b.type = 'button'; b.textContent = lab;
+      b.id = 'opt-' + i + '-' + val;
+      b.setAttribute('aria-pressed', rep[i] === val ? 'true' : 'false');
+      b.addEventListener('click', () => {
+        if (corrige) return;
+        rep[i] = val; render(); majBouton();
+        document.getElementById('opt-' + i + '-' + val).focus();
+      });
+      box.appendChild(b);
+    });
+    d.append(num, p, box);
+    liste.appendChild(d);
+  });
+}
+
+function majBouton(){
+  btn.disabled = rep.some(r => r === null);
+  const n = rep.filter(r => r !== null).length;
+  if (!corrige) score.innerHTML = n + ' / ' + ITEMS.length + ' <small>affirmations traitées</small>';
+}
+
+function corriger(){
+  corrige = true;
+  let bons = 0;
+  ITEMS.forEach((it, i) => {
+    const d = document.getElementById('it' + i);
+    const juste = rep[i] === it.r;
+    if (juste) bons++;
+    d.classList.add(juste ? 'juste' : 'faux');
+    d.querySelectorAll('button.opt').forEach(b => { b.disabled = true; });
+    const fb = document.createElement('p');
+    fb.className = 'fb ' + (juste ? 'ok' : 'ko');
+    fb.innerHTML = '<b>' + (juste ? 'Exact. ' : 'Réponse attendue : ' + (it.r === 'avant' ? 'avant 2026. ' : 'depuis la rentrée 2026. ')) + '</b>' + it.e;
+    d.appendChild(fb);
+  });
+  btn.disabled = true;
+  btnReset.hidden = false;
+  const msg = bons >= 9 ? 'Les textes sont lus.' : bons >= 7 ? 'L’essentiel est en place.' : 'Reprenez la synthèse ci-dessous, puis recommencez.';
+  score.innerHTML = bons + ' / ' + ITEMS.length + ' <small>' + msg + '</small>';
+  btnReset.focus();
+}
+
+btn.addEventListener('click', corriger);
+btnReset.addEventListener('click', () => {
+  corrige = false; rep.fill(null); btnReset.hidden = true;
+  render(); majBouton(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+render(); majBouton();
+</script>
+</body>
+</html>
